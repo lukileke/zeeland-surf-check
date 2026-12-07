@@ -38,7 +38,7 @@ a{color:inherit}
 .tile-label{font-weight:750;line-height:1.3;font-size:.77rem;color:var(--ink)}
 .tile-grade{font-size:.66rem;color:var(--score,var(--muted));line-height:1.25;font-weight:650}
 .days small,.hours small{font-size:.7rem;color:var(--muted);line-height:1.35}
-.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:var(--gap);padding:var(--space);border:1px solid #43696e;border-radius:clamp(.9rem,1.7cqi,1.35rem);background:radial-gradient(ellipse at 82% 0%,rgba(70,135,133,.31),transparent 57%),radial-gradient(ellipse at 6% 100%,rgba(31,92,100,.25),transparent 65%),linear-gradient(145deg,#194148 0%,#0d303a 47%,#081e29 100%);color:var(--ink);min-inline-size:0}
+.hero{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:var(--gap);padding:var(--space);border:1px solid #537276;border-radius:.72rem;background:#102f36;color:var(--ink);min-inline-size:0}
 .hero .kicker,.hero small{color:var(--muted)}
 
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem;align-items:start;position:relative;z-index:2;padding-inline-end:clamp(4.5rem,25cqi,9rem)}
@@ -47,7 +47,7 @@ a{color:inherit}
 h2,p{margin:0}
 h2{font-family:Manrope,system-ui,sans-serif;font-weight:750;letter-spacing:-.025em;line-height:1.25;font-size:clamp(1rem,.92rem + .65cqi,1.65rem);max-inline-size:36ch;overflow-wrap:anywhere}
 .deck{font-size:clamp(.78rem,.74rem + .18cqi,.95rem);color:var(--muted);max-inline-size:62ch;overflow-wrap:anywhere}
-.location{font-size:.76rem;color:var(--accent);font-weight:650;overflow-wrap:anywhere}
+.location{font-size:.81rem;color:var(--ink);font-weight:740;overflow-wrap:anywhere}
 .signal{display:grid;gap:.65rem;align-content:start;min-inline-size:0;position:relative;z-index:2}
 .session-primary{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem;align-items:end}
 .session-primary>div{min-inline-size:0;display:grid;gap:.2rem}
