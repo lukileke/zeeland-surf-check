@@ -312,7 +312,7 @@ function mount({before,retire=[],getData,onSpot,onDay,onHour,onRefresh,onDetails
   if(beacon&&!existingHero){const glow=make("div","beacon");glow.setAttribute("aria-hidden","true");const svg=beacon.cloneNode(true);svg.removeAttribute("class");glow.append(make("span","pulse"),make("span","beam"),svg);hero.append(glow)}
   const available=valid(d.score)&&!!d.window&&d.window!=="—";
   hero.toggleAttribute("data-unavailable",!available);
-  const unavailable=(d.hours||[]).length?windowStatus(d.hours,lang):null;
+  const unavailable=d.policyUnassessed===true?{headline:t("No evaluado","Not evaluated"),deck:t("Sin sesi\u00f3n recomendada. Los datos del modelo siguen disponibles.","No recommended session. Model data are still available.")}:(d.hours||[]).length?windowStatus(d.hours,lang):null;
   read.append(make("span","location",d.location||"—"));if(!available)read.append(make("h2",null,unavailable?.headline||d.headline||t("Leyendo tu costa…","Reading your coast…")));
   if(!available&&(unavailable?.deck||d.deck))read.append(make("p","deck",unavailable?.deck||d.deck));
   const actions=make("div","actions"),details=control(t("Ver datos de la sesión","Session details"),onDetails,"details");details.disabled=!(d.days||[]).length;actions.append(details);if(onExplore)actions.append(control(t("Explorar costa ↗","Explore coast ↗"),onExplore,"explore"));actions.append(control("FARO Match",onMatch,"match"));
