@@ -290,6 +290,19 @@ function mount({before,retire=[],getData,onSpot,onDay,onHour,onRefresh,onDetails
  }
  // A new deliberate gesture supersedes any pending one-frame scroll correction.
  window.addEventListener("pointerdown",()=>{selectionSerial++},{capture:true,passive:true});window.addEventListener("wheel",()=>{selectionSerial++},{capture:true,passive:true});window.addEventListener("touchstart",()=>{selectionSerial++},{capture:true,passive:true});
+ // On narrow screens the next decision precedes the planning rail.
+ // Change DOM order so visual, keyboard and screen-reader order agree.
+ const chooseCompact=window.matchMedia("(max-width: 38rem)");
+ function syncDecisionOrder(){
+   const week=layout.querySelector(".week"),hero=layout.querySelector(".hero");
+   if(!week||!hero)return;
+   const want=chooseCompact.matches;
+   if(want ? hero.nextElementSibling===week : week.nextElementSibling===hero)return;
+   // Move the sibling not containing focus so resize never loses focus.
+   if(week.contains(shadow.activeElement))layout.insertBefore(hero,want?week:week.nextElementSibling);
+   else layout.insertBefore(week,want?hero.nextElementSibling:hero);
+ }
+ chooseCompact.addEventListener("change",syncDecisionOrder);
  function paint(){
   if(failed)return;
   const d=getData();if(!d)return;const key=JSON.stringify(d);if(key===last)return;last=key;
@@ -336,7 +349,7 @@ function mount({before,retire=[],getData,onSpot,onDay,onHour,onRefresh,onDetails
   if(d.local?.headline){const detail=make("details","interpretation"),summary=make("summary",null,t("Lectura local · ","Local read · ")+d.local.headline);detail.open=!!oldLocal?.querySelector(".interpretation")?.open;detail.append(summary);for(const p of d.local.paragraphs||[])if(p)detail.append(make("p",null,p));toolsStack.append(detail)}
   const links=make("div","local-links");if(onDNA)links.append(control("Spot DNA",onDNA,"dna"));if(onCamera)links.append(control(t("Cámaras","Cameras"),onCamera,"camera"));if(links.children.length)toolsStack.append(links);local.append(toolsStack);
   // Replace sections in place; never collapse the mounted hero or detach its animated beacon.
-  if(existingHero){for(const part of heroParts){const old=[...hero.children].find(n=>n.className===part.className);if(old)old.replaceWith(part);else hero.append(part)}for(const child of [...hero.children])if(!child.classList.contains("beacon")&&!heroParts.includes(child))child.remove();for(let i=heroParts.length-2;i>=0;i--)if(heroParts[i].nextElementSibling!==heroParts[i+1])hero.insertBefore(heroParts[i],heroParts[i+1]);layout.querySelector(".context").replaceWith(context);layout.querySelector(".week").replaceWith(week);if(oldLocal)oldLocal.replaceWith(local);else layout.append(local)}else{hero.append(...heroParts);layout.replaceChildren(context,week,hero,local)}days.scrollLeft=previousScroll;railObserver?.disconnect();if(typeof ResizeObserver==="function"){railObserver=new ResizeObserver(syncRail);railObserver.observe(days)}requestAnimationFrame(syncRail);
+  if(existingHero){for(const part of heroParts){const old=[...hero.children].find(n=>n.className===part.className);if(old)old.replaceWith(part);else hero.append(part)}for(const child of [...hero.children])if(!child.classList.contains("beacon")&&!heroParts.includes(child))child.remove();for(let i=heroParts.length-2;i>=0;i--)if(heroParts[i].nextElementSibling!==heroParts[i+1])hero.insertBefore(heroParts[i],heroParts[i+1]);layout.querySelector(".context").replaceWith(context);layout.querySelector(".week").replaceWith(week);if(oldLocal)oldLocal.replaceWith(local);else layout.append(local)}else{hero.append(...heroParts);layout.replaceChildren(context,week,hero,local)}syncDecisionOrder();days.scrollLeft=previousScroll;railObserver?.disconnect();if(typeof ResizeObserver==="function"){railObserver=new ResizeObserver(syncRail);railObserver.observe(days)}requestAnimationFrame(syncRail);
   for(const rail of [days,hours,excludedRail])rail.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;const buttons=[...rail.querySelectorAll("button:not(:disabled)")],i=buttons.indexOf(shadow.activeElement);if(i<0)return;event.preventDefault();const next=event.key==="Home"?0:event.key==="End"?buttons.length-1:Math.max(0,Math.min(buttons.length-1,i+(event.key==="ArrowRight"?1:-1)));if(next!==i){buttons[next].focus({preventScroll:true});buttons[next].click()}});
   if(focus){const next=[...shadow.querySelectorAll("[data-key]")].find(x=>x.dataset.key===focus);next?.focus({preventScroll:true})}
   if(!retired){
@@ -349,7 +362,7 @@ function mount({before,retire=[],getData,onSpot,onDay,onHour,onRefresh,onDetails
  }
  function update(){
   try{paint()}catch(e){
-   failed=true;railObserver?.disconnect();console.error("FARO shared console failed; restoring legacy interface",e);
+   failed=true;railObserver?.disconnect();chooseCompact.removeEventListener("change",syncDecisionOrder);console.error("FARO shared console failed; restoring legacy interface",e);
    for(const [node,p] of prior){
     if(p.display)node.style.setProperty("display",p.display,p.priority);else node.style.removeProperty("display");
     node.removeAttribute("data-faro-ui-retired");if(!p.inert)node.removeAttribute("inert");
