@@ -186,8 +186,8 @@ function dateLabel(iso){
 function sessionTime(s){return s?h(s.hour)+":00–"+h(s.hour+2)+":00":"—"}
 function sessionDecision(s,beach=spot()){
  const fn=window.FaroSessionDecision?.evaluate;
- if(!fn)return {potentialScore:s?.score??null,sessionScore:s?.score??null,
-  canRecommend:!!s,status:"eligible",reasons:[]};
+ if(typeof fn!=="function")return {potentialScore:Number.isFinite(s?.score)?s.score:null,sessionScore:null,
+  canRecommend:false,status:"unassessed",reasons:["decision_policy_unavailable"]};
  const notice=beach?.accessNotice;
  return fn({
   potentialScore:s?.score,slotRisk:s?Live.slotRisk(s,state.config):"unknown",
@@ -1057,6 +1057,45 @@ function session(){
  const s=selection(),d=state.forecast?.days?.[state.day],main=$("sessionAtGlance"),ess=$("sessionEssentials");
  main.replaceChildren();ess.replaceChildren();
  if(!s){
+
+  const policyMissing=typeof window.FaroSessionDecision?.evaluate!=="function";
+  const activeSpot=spot()?.id;
+  const sourceSlot=policyMissing&&activeSpot?d?.slots.find(slot=>
+   slot.spotId===activeSpot&&slot.modelComplete&&remainingWindow(d,slot)
+  ):null;
+  const detail=$("detail"), science=$("faroScienceSnapshot");
+  if(detail)detail.replaceChildren();
+  if(science)science.replaceChildren();
+  const captured=Date.parse(state.forecast?.model?.fetchedAt||"");
+  const ageMs=Date.now()-captured;
+  const held=state.sharedSnapshot||state.dataStale;
+  const withinHold=Number.isFinite(ageMs)&&ageMs>=0&&ageMs<=(state.sharedSnapshot?maxSharedAgeMs:maxModelAgeMs);
+  if(detail&&sourceSlot&&(!held||withinHold)){
+   const f=sourceSlot;
+   const data=[
+    [tr("Validez UTC","UTC validity"),f.validTimesUtc?.join(" / ")||"-"],
+    [tr("Oleaje total del modelo","Model total waves"),num(f.totalWaveHeightM)+" m"],
+    [tr("Swell principal","Primary swell"),num(f.swellHeightM)+" m / "+num(f.swellPeriodS)+" s / "+num(f.swellDirection,0)+"\u00b0"],
+    [tr("Swell secundario","Secondary swell"),f.secondarySwell?num(f.secondarySwell.heightM)+" m / "+num(f.secondarySwell.periodS)+" s / "+num(f.secondarySwell.fromDeg,0)+"\u00b0":"-"],
+    [tr("Viento del modelo","Model wind"),num(f.windKmh,0)+" km/h / "+num(f.windDirection,0)+"\u00b0"],
+    [tr("Rachas","Gusts"),num(f.gustKmh,0)+" km/h"]
+   ];
+   const captured=Date.parse(state.forecast?.model?.fetchedAt||"");
+   const captureStamp=Number.isFinite(captured)?new Date(captured).toISOString():null;
+   const sourceNote=state.sharedSnapshot
+    ?tr("Open-Meteo: copia de respaldo de FARO (no en vivo).","Open-Meteo: FARO backup snapshot (not live).")
+    :state.dataStale?tr("Open-Meteo: modelo guardado (no en vivo).","Open-Meteo: saved model (not live).")
+    :tr("Open-Meteo: modelo del proveedor.","Open-Meteo: provider model.");
+   detail.append(el("h3",tr("Datos del modelo: no evaluado","Model data: not evaluated")),
+    el("p",sourceNote+(captureStamp&&Number.isFinite(ageMs)&&ageMs>=0?" "+tr("Captura UTC: ","Captured UTC: ")+captureStamp+"; "+tr("antig\u00fcedad: ","age: ")+Math.floor(ageMs/60000)+" min.":" "+tr("Antig\u00fcedad no verificada.","Age not verified.")),"muted"),
+    el("p",tr("Open-Meteo. Primera franja con datos: ","Open-Meteo. First available model window: ")+sessionTime(f),
+    "muted"),
+    el("p",tr("Datos oce\u00e1nicos; no representan la rompiente ni son una recomendaci\u00f3n.","Offshore model data, not a local wave measurement or a recommendation."),"muted"));
+   const list=el("dl",null,"faro-policy-raw-data");
+   for(const [label,value] of data)list.append(el("dt",label),el("dd",value));
+   detail.append(list);
+  }
+
   txt("sessionDetailSummary",tr("Sin franja","No window"));
   main.append(el("p",tr("No hay una franja evaluable. Selecciona otro horario antes de preparar el equipo.","No assessable window. Choose another time before preparing your gear."),"muted"));
   return;
@@ -1180,13 +1219,14 @@ function session(){
 function faroCLConsoleData(){
  const lang=state.lang,es=lang==='es',t=(a,b)=>es?a:b,days=state.forecast?.days||[],d=days[state.day],s=selection(),decision=sessionDecision(s),present=now();
  const past=!!s&&!remainingWindow(d,s,present);
+ const policyUnassessed=!s&&decision.reasons?.includes('decision_policy_unavailable')===true&&!!spot()?.id&&!!d?.slots.some(slot=>slot.spotId===spot().id&&slot.modelComplete&&remainingWindow(d,slot,present));
  const read=id=>$(id)?.textContent?.trim()||'';
  const fmt=new Intl.DateTimeFormat(es?'es-CL':'en-GB',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
  const g=s?thermal(s):null,prep=[];if(s&&decision.canRecommend&&g?.available)prep.push({label:t('Traje orientativo','Suggested suit'),value:g.primary+' mm'});if(ok(s?.waterTemperatureC))prep.push({label:t('Agua · modelo','Water · model'),value:num(s.waterTemperatureC)+' °C'});if(ok(d?.uvMax))prep.push({label:t('UV máx. día','Day max UV'),value:num(d.uvMax,0)+' · '+Live.statusUV(d.uvMax,lang).name});
  return {lang,tide:{region:'CL',rows:d?.tideRows||[],hour:decision.canRecommend&&!past?s?.hour:null,nowHour:d?.date===present.date?present.minutes/60:null,profile:window.FaroForecastConsole?.tideProfile('CL',spot()?.id,spot()?.name)},spots:(state.config?.pilots||[]).map(p=>({id:p.id,label:p.name})),spotId:spot()?.id,location:(spot()?.name||'Valparaíso')+(d?' · '+dateLabel(d.date):''),updated:read('updated'),
  days:days.map((v,i)=>{const b=bestRemaining(v),z=b?sessionDecision(b):null;return {id:i,label:v.date===present.date?t('Hoy','Today'):fmt.format(new Date(v.date+'T12:00:00Z')),score:z?.canRecommend?z.sessionScore:null,grade:z?.canRecommend?grade(z.sessionScore):'',note:b?sessionTime(b):t('Sin ventana','No window'),selected:i===state.day}}),
  hours:(d?.slots||[]).map(v=>{const z=sessionDecision(v),past=d.date<present.date||(d.date===present.date&&(v.hour+2)*60<=present.minutes),remaining=remainingWindow(d,v,present),risk=Live.slotRisk(v,state.config);return {id:v.hour,label:h(v.hour)+'–'+h(v.hour+2),selected:s?.hour===v.hour,disabled:!v.modelComplete||!remaining||!z.canRecommend,exclusion:!v.daylight?.eligible?'dark':past||!remaining?'past':!v.modelComplete?'missing':risk==='danger'?'risk':risk==='unknown'?'unknown':!z.canRecommend?'blocked':null,score:remaining&&z.canRecommend?z.sessionScore:null,note:past?t('Ya pasó','Past'):risk==='danger'?t('Riesgo','Risk'):risk==='caution'?t('Precaución','Caution'):risk==='unknown'?t('Sin evaluar','Unassessed'):!v.daylight?.eligible?t('Sin luz','No daylight'):!remaining?t('Sin tiempo','Too late'):ok(v.windKmh)?(ok(v.windDirection)?Live.cardinal(v.windDirection)+' · ':'')+Math.round(v.windKmh)+' km/h':t('Sin datos','No data')}}),
- prep,local:d?{headline:read('chileVibeHeadline')||read('chileDecisionHeadline'),paragraphs:[read('chileDecisionDriver'),read('chileVibeRead'),read('chileVibeAction'),read('chileVibeEvidence'),read('chileVibeExplained')].filter(Boolean),uvAdvice:ok(d.uvMax)&&d.uvMax>=3?read('dayUVLabel')+' · '+read('dayUVAdvice'):''}:null,hourDate:d?dateLabel(d.date):'',headline:read('faroLeadHeadline'),caution:decision.status==='caution',verdict:decision.status==='caution'?t('Ventana con precaución','Window with caution'):decision.canRecommend?t('Ventana para evaluar','Window to assess'):'',reason:decision.status==='caution'?t('Precaución del modelo. Revisa las condiciones y los avisos oficiales.','Model caution. Check conditions and official notices.'):decision.canRecommend?read('chileDecisionDriver'):'',deck:read('faroLeadDeck'),score:!past&&decision.canRecommend?decision.sessionScore:null,grade:past?t('Ya pasó','Past'):read('faroLeadGrade'),scoreLabel:read('faroLeadSignalTitle'),windowLabel:state.hour!==null&&s?.hour===state.hour?t('Franja seleccionada','Selected window'):t('Mejor franja evaluable','Best eligible window'),window:s?sessionTime(s):'—',wave:s&&ok(s.totalWaveHeightM)?num(s.totalWaveHeightM)+' m':'—',period:s&&ok(s.swellPeriodS)?num(s.swellPeriodS)+' s':'—',wind:s&&ok(s.windKmh)?num(s.windKmh,0)+' km/h':'—',disclaimer:read('faroLeadStatus')};
+ prep,local:d?{headline:read('chileVibeHeadline')||read('chileDecisionHeadline'),paragraphs:[read('chileDecisionDriver'),read('chileVibeRead'),read('chileVibeAction'),read('chileVibeEvidence'),read('chileVibeExplained')].filter(Boolean),uvAdvice:ok(d.uvMax)&&d.uvMax>=3?read('dayUVLabel')+' · '+read('dayUVAdvice'):''}:null,hourDate:d?dateLabel(d.date):'',headline:read('faroLeadHeadline'),policyUnassessed,caution:decision.status==='caution',verdict:decision.status==='caution'?t('Ventana con precaución','Window with caution'):decision.canRecommend?t('Ventana para evaluar','Window to assess'):'',reason:decision.status==='caution'?t('Precaución del modelo. Revisa las condiciones y los avisos oficiales.','Model caution. Check conditions and official notices.'):decision.canRecommend?read('chileDecisionDriver'):'',deck:read('faroLeadDeck'),score:!past&&decision.canRecommend?decision.sessionScore:null,grade:past?t('Ya pasó','Past'):read('faroLeadGrade'),scoreLabel:read('faroLeadSignalTitle'),windowLabel:state.hour!==null&&s?.hour===state.hour?t('Franja seleccionada','Selected window'):t('Mejor franja evaluable','Best eligible window'),window:s?sessionTime(s):'—',wave:s&&ok(s.totalWaveHeightM)?num(s.totalWaveHeightM)+' m':'—',period:s&&ok(s.swellPeriodS)?num(s.swellPeriodS)+' s':'—',wind:s&&ok(s.windKmh)?num(s.windKmh,0)+' km/h':'—',disclaimer:read('faroLeadStatus')};
 }
 function mountFaroCLConsole(){
  try{window.faroConsole=window.FaroForecastConsole?.mount({
