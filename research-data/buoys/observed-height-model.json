@@ -5,10 +5,98 @@
       "stationId": "46026",
       "source": "https://www.ndbc.noaa.gov/data/realtime2/46026.txt",
       "dataSource": "NOAA NDBC observation, not forecast",
-      "retrievedAtUtc": "2026-12-07T16:54:59.117672+00:00",
+      "retrievedAtUtc": "2026-12-14T22:26:35.712969+00:00",
       "target": "observed WVHT at +3 h (m)",
       "horizonHours": 3,
-      "sampleHours": 1089,
+      "sampleHours": 1094,
+      "usableSupervisedExamples": 1068,
+      "researchOnly": true,
+      "deployed": false,
+      "surfQualityValidated": false,
+      "cameraModelTrained": false,
+      "notes": "Observational autoregression at US buoy; not Chile and not breaking-wave surfability",
+      "status": "real_buoy_model_trained",
+      "features": [
+        "height_t",
+        "height_minus1h",
+        "height_minus2h",
+        "height_minus3h",
+        "period_t",
+        "wind_t",
+        "sin_swell_from",
+        "cos_swell_from",
+        "sin_wind_from",
+        "cos_wind_from"
+      ],
+      "trainExamples": 670,
+      "validationExamples": 112,
+      "holdoutExamples": 190,
+      "trainLastAtUtc": "2026-11-28T04:00:00+00:00",
+      "holdoutFirstAtUtc": "2026-12-06T21:00:00+00:00",
+      "holdoutLastAtUtc": "2026-12-14T18:00:00+00:00",
+      "ridge": {
+        "MAE_m": 0.169,
+        "RMSE_m": 0.2139
+      },
+      "persistence": {
+        "MAE_m": 0.1718,
+        "RMSE_m": 0.2119
+      },
+      "constant": {
+        "MAE_m": 0.3955,
+        "RMSE_m": 0.5561
+      },
+      "beatsPersistence": true,
+      "model": {
+        "coefficients": [
+          2.839002557544757,
+          1.0971768314751282,
+          0.26267540165129677,
+          -0.07299120298462672,
+          -0.31052537306678835,
+          0.053384847305288835,
+          0.07140143083268435,
+          -0.009461236522733002,
+          0.010027316769927748,
+          -0.009852783122014744,
+          -0.0310465500976586
+        ],
+        "center": [
+          2.82960358056266,
+          2.8271099744245523,
+          2.8248081841432224,
+          2.8232736572890027,
+          8.294501278772378,
+          6.292838874680307,
+          -0.9195319594773197,
+          0.10866278810900834,
+          -0.1319019394398732,
+          0.30749651960387564
+        ],
+        "scale": [
+          1.113252634638418,
+          1.113300356398847,
+          1.1138449347437225,
+          1.1133297327879292,
+          1.80831991499292,
+          2.8812694119374727,
+          0.1502011184038624,
+          0.34654436658299115,
+          0.6484195801763417,
+          0.683812705971043
+        ],
+        "regularisation": 0.1
+      }
+    },
+    {
+      "schemaVersion": "1.0.0",
+      "stationId": "46042",
+      "source": "https://www.ndbc.noaa.gov/data/realtime2/46042.txt",
+      "dataSource": "NOAA NDBC observation, not forecast",
+      "retrievedAtUtc": "2026-12-14T22:26:40.134182+00:00",
+      "target": "observed WVHT at +3 h (m)",
+      "horizonHours": 3,
+      "sampleHours": 1094,
       "usableSupervisedExamples": 1058,
       "researchOnly": true,
       "deployed": false,
@@ -31,147 +119,59 @@
       "trainExamples": 663,
       "validationExamples": 111,
       "holdoutExamples": 188,
-      "trainLastAtUtc": "2026-11-21T02:00:00+00:00",
-      "holdoutFirstAtUtc": "2026-11-29T18:00:00+00:00",
-      "holdoutLastAtUtc": "2026-12-07T13:00:00+00:00",
+      "trainLastAtUtc": "2026-11-28T07:00:00+00:00",
+      "holdoutFirstAtUtc": "2026-12-06T23:00:00+00:00",
+      "holdoutLastAtUtc": "2026-12-14T18:00:00+00:00",
       "ridge": {
-        "MAE_m": 0.2323,
-        "RMSE_m": 0.291
+        "MAE_m": 0.2844,
+        "RMSE_m": 0.3502
       },
       "persistence": {
-        "MAE_m": 0.2428,
-        "RMSE_m": 0.3063
+        "MAE_m": 0.2721,
+        "RMSE_m": 0.3435
       },
       "constant": {
-        "MAE_m": 0.4844,
-        "RMSE_m": 0.5991
+        "MAE_m": 0.6322,
+        "RMSE_m": 0.821
       },
-      "beatsPersistence": true,
+      "beatsPersistence": false,
       "model": {
         "coefficients": [
-          2.6170542635658927,
-          1.1125660456237023,
-          0.3090546680464203,
-          -0.07703481191497617,
-          -0.30469190421422054,
-          0.08292248866914206,
-          0.10088802759718397,
-          -0.016824893874051266,
-          -0.012657922418030095,
-          0.013646252701334795,
-          -0.02629966883041411
+          3.5920542635658914,
+          1.429122664146728,
+          0.4329972659976501,
+          -0.0969348022029203,
+          -0.4555162591559961,
+          0.012074190789330811,
+          0.07700702569020543,
+          -0.03480610869548373,
+          -0.006096619980924009,
+          0.01590213898990315,
+          -0.02188854839513504
         ],
         "center": [
-          2.6136950904392764,
-          2.6129198966408267,
-          2.6117571059431524,
-          2.6115633074935403,
-          8.05904392764858,
-          5.887596899224806,
-          -0.8922487978301507,
-          0.13068455550552885,
-          -0.17263410474997834,
-          0.3576758444126241
+          3.5756459948320414,
+          3.5715762273901808,
+          3.5650516795865634,
+          3.5606589147286822,
+          9.171770025839793,
+          6.594315245478036,
+          -0.8594097437461208,
+          0.2533444508134298,
+          -0.1637934506453792,
+          0.3121877758975212
         ],
         "scale": [
-          1.1951153988594085,
-          1.1949537529208516,
-          1.1948035691733825,
-          1.1948879097192318,
-          1.8996673489929892,
-          2.814052254443712,
-          0.16256265487863839,
-          0.4004834740183196,
-          0.6333675823908751,
-          0.6641618490829083
-        ],
-        "regularisation": 1.0
-      }
-    },
-    {
-      "schemaVersion": "1.0.0",
-      "stationId": "46042",
-      "source": "https://www.ndbc.noaa.gov/data/realtime2/46042.txt",
-      "dataSource": "NOAA NDBC observation, not forecast",
-      "retrievedAtUtc": "2026-12-07T16:55:05.275618+00:00",
-      "target": "observed WVHT at +3 h (m)",
-      "horizonHours": 3,
-      "sampleHours": 1088,
-      "usableSupervisedExamples": 1046,
-      "researchOnly": true,
-      "deployed": false,
-      "surfQualityValidated": false,
-      "cameraModelTrained": false,
-      "notes": "Observational autoregression at US buoy; not Chile and not breaking-wave surfability",
-      "status": "real_buoy_model_trained",
-      "features": [
-        "height_t",
-        "height_minus1h",
-        "height_minus2h",
-        "height_minus3h",
-        "period_t",
-        "wind_t",
-        "sin_swell_from",
-        "cos_swell_from",
-        "sin_wind_from",
-        "cos_wind_from"
-      ],
-      "trainExamples": 655,
-      "validationExamples": 109,
-      "holdoutExamples": 186,
-      "trainLastAtUtc": "2026-11-21T06:00:00+00:00",
-      "holdoutFirstAtUtc": "2026-11-29T20:00:00+00:00",
-      "holdoutLastAtUtc": "2026-12-07T13:00:00+00:00",
-      "ridge": {
-        "MAE_m": 0.2964,
-        "RMSE_m": 0.369
-      },
-      "persistence": {
-        "MAE_m": 0.3177,
-        "RMSE_m": 0.3917
-      },
-      "constant": {
-        "MAE_m": 0.7732,
-        "RMSE_m": 0.9472
-      },
-      "beatsPersistence": true,
-      "model": {
-        "coefficients": [
-          3.304646596858638,
-          1.5293517294468337,
-          0.42117648039050287,
-          -0.09053275066576572,
-          -0.46597834821957795,
-          0.025014612897769767,
-          0.07919024173858748,
-          -0.045825515846141834,
-          -0.016409290377004834,
-          0.02342552043934628,
-          -0.027128396453833182
-        ],
-        "center": [
-          3.2995418848167537,
-          3.29869109947644,
-          3.2947643979057593,
-          3.292081151832461,
-          8.888612565445026,
-          6.202225130890052,
-          -0.813851022289638,
-          0.2601143535995635,
-          -0.15832502527060693,
-          0.36317572099078477
-        ],
-        "scale": [
-          1.542719491311993,
-          1.5423785309880056,
-          1.5436320201400335,
-          1.5448549089637702,
-          1.85237781578369,
-          3.062077242383235,
-          0.2243427854421676,
-          0.46867616878783364,
-          0.5819356040177738,
-          0.7102024604521968
+          1.450340077291054,
+          1.4508305012695975,
+          1.452120052167875,
+          1.4530016885456987,
+          1.6722332137809284,
+          3.128103624090677,
+          0.19506425094770116,
+          0.39897546240148757,
+          0.5816519448115872,
+          0.7330699238154141
         ],
         "regularisation": 0.1
       }
